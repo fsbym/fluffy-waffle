@@ -68,6 +68,10 @@ We believe **the most reliable information comes from open rules, public evidenc
   - 所有表开启 RLS 且没有公开策略，数据库函数也收回了公开执行权限，浏览器无法绕过后端
   - 证据照片放在私有的 `evidence` 存储桶里，通过后端生成的临时链接查看
 
+## 防止 Supabase 免费版自动暂停
+
+Supabase 免费版的项目如果 7 天没有足够的活动，会被自动暂停（数据不会丢，可以在后台恢复）。`vercel.json` 里配置了一个 Vercel Cron，每天 09:17（UTC）请求一次 `/api/restaurants`，读一次数据库，让项目保持活跃。
+
 ## 数据库迁移
 
 已经建好的数据库升级时，先运行最新的 `supabase/schema.sql`（可重复运行），再运行 `supabase/migrations/` 里尚未运行过的文件。
