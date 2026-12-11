@@ -70,7 +70,10 @@ We believe **the most reliable information comes from open rules, public evidenc
 
 ## 防止 Supabase 免费版自动暂停
 
-Supabase 免费版的项目如果 7 天没有足够的活动，会被自动暂停（数据不会丢，可以在后台恢复）。`vercel.json` 里配置了一个 Vercel Cron，每天 09:17（UTC）请求一次 `/api/restaurants`，读一次数据库，让项目保持活跃。
+Supabase 免费版的项目如果 7 天没有足够的活动，会被自动暂停（数据不会丢，可以在后台恢复）。实测每天只访问 1 次不够，所以有两个定时任务：
+
+- `.github/workflows/keepalive.yml`：GitHub Actions，每 4 小时访问一次网站的几个公开只读接口（每次都会读数据库）。GitHub 会在仓库 60 天没有提交后停用定时任务，到仓库的 Actions 页面重新启用即可。
+- `vercel.json`：Vercel Cron，每天 09:17（UTC）请求一次 `/api/restaurants`，作为备用。
 
 ## 数据库迁移
 
