@@ -1,0 +1,29 @@
+# 让 Supabase 免费版项目保持活跃，避免 7 天无活动被自动暂停。
+# 每 4 小时访问一次网站的几个公开只读接口，每个接口都会读一次数据库。
+# 注意：GitHub 会在仓库 60 天没有任何提交后自动停用定时任务，届时到 Actions 页面重新启用即可。
+name: Keep Supabase active
+
+on:
+  schedule:
+    - cron: "23 */4 * * *"
+  workflow_dispatch: {}
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping public read-only endpoints
+        env:
+          SITE: https://fluffy-waffle-pi.vercel.app
+        run: |
+          set -u
+          failed=0
+          for path in /api/restaurants "/api/proposals" "/api/proposals?scope=recent" "/api/ledger?limit=1"; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 --retry 2 --retry-delay 10 "$SITE$path")
+            echo "$path -> $code"
+            [ "$code" = "200" ] || failed=1
+          done
+          exit $failed
